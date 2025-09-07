@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Audio Player Configuration</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wavesurfer.js/6.6.3/wavesurfer.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wavesurfer.js/6.6.3/plugin/wavesurfer.regions.min.js"></script>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <h1>Phil Collins Button Configuration</h1>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Current Settings Display -->
+    <div class="current-settings">
+        <h3>Current Settings</h3>
+        <p><strong>Audio File:</strong> {{ settings.filename }}</p>
+        <p><strong>Start Time:</strong> {{ "%.3f"|format(settings.start_seconds) }} seconds</p>
+        <p><strong>Duration:</strong> {{ settings.duration_seconds }} seconds</p>
+        <p><strong>End Time:</strong> {{ "%.3f"|format(settings.start_seconds + settings.duration_seconds) }} seconds</p>
+        <p><strong>Fadeout Time:</strong> {{ settings.fadeout_time }} ms</p>
+        <p><strong>GPIO Button:</strong> Pin {{ settings.button_gpio }}</p>
+        <button onclick="testPlay()" class="play-button">Test Play</button>
+    </div>
+    
+    <!-- Waveform Editor -->
+    <div class="waveform-container">
+        <h3>🎼 Waveform Editor</h3>
+        <div id="waveform"></div>
+        
+        <div class="waveform-controls">
+            <button onclick="playRegion()" class="play-button">Play Selection</button>
+            <button onclick="stopPlayback()" class="stop-button">Stop</button>
+            
+            <div class="slider-group">
+                <label>Start Time:</label>
+                <input type="number" id="startTime" step="0.001" min="0" 
+                       value="{{ settings.start_seconds }}" class="time-input" onchange="updateRegion()">
+            </div>
+            
+            <div class="slider-group">
+                <label>Duration:</label>
+                <input type="number" id="duration" step="0.001" min="0.1" 
+                       value="{{ settings.duration_seconds }}" class="time-input" onchange="updateRegion()">
+            </div>
+        </div>
+        
+        <div class="region-info">
+            <strong>Selection:</strong> 
+            <span id="selectionInfo">{{ "%.3f"|format(settings.start_seconds) }}s - {{ "%.3f"|format(settings.start_seconds + settings.duration_seconds) }}s 
+            ({{ "%.3f"|format(settings.duration_seconds) }}s duration)</span>
+        </div>
+    </div>
+    
+    <!-- Single Settings Form -->
+    <div class="container">
+        <h3>⚙️ Audio Settings</h3>
+        <form method="post" action="/save_settings">
+            <div class="form-group">
+                <label for="file_select">Audio File:</label>
+                <select name="filename" id="file_select">
+                    {% for file in available_files %}
+                        <option value="{{ file }}" {% if file == settings.filename %}selected{% endif %}>
+                            {{ file }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="start_seconds">Start Point (seconds):</label>
+                <input type="number" name="start_seconds" id="start_seconds" step="0.001" 
+                       value="{{ settings.start_seconds }}" min="0">
+            </div>
+            
+            <div class="form-group">
+                <label for="duration_seconds">Duration (seconds):</label>
+                <input type="number" name="duration_seconds" id="duration_seconds" step="0.001" 
+                       value="{{ settings.duration_seconds }}" min="0" max="300">
+            </div>
+            
+            <div class="form-group">
+                <label for="fadeout_time">Fadeout Time (milliseconds):</label>
+                <input type="number" name="fadeout_time" id="fadeout_time" 
+                       value="{{ settings.fadeout_time }}" min="0" max="10000">
+            </div>
+            
+            <div class="form-group">
+                <label for="button_gpio">GPIO Button Pin:</label>
+                <input type="number" name="button_gpio" id="button_gpio" 
+                       value="{{ settings.button_gpio }}" min="2" max="27">
+            </div>
+            
+            <button type="submit">Save Settings & Restart Player</button>
+        </form>
+    </div>
+    
+    <!-- File Upload Form -->
+    <div class="container">
+        <h3>📁 Upload Audio File</h3>
+        <form method="post" enctype="multipart/form-data" action="/upload">
+            <div class="form-group">
+                <label for="file">Choose Audio File:</label>
+                <input type="file" name="file" id="file" accept=".wav,.mp3,.ogg,.m4a,.flac" required>
+                <div class="file-info">Supported formats: WAV, MP3, OGG, M4A, FLAC (Max: 50MB)</div>
+            </div>
+            <button type="submit">Upload File</button>
+        </form>
+    </div>
+    
+    <script src="/app.js"></script>
+    
+    <!-- Floating save button -->
+    <div id="floating-save-btn" onclick="document.querySelector('form[action=\'/save_settings\']').submit()">
+        Save Settings & Restart Player
+    </div>
+</body>
+</html>
