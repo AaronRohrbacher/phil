@@ -1,0 +1,16 @@
+[Unit]
+Description=Python Player App
+After=network.target sound.target
+
+[Service]
+Type=simple
+User=phil
+WorkingDirectory=/home/phil/player
+ExecStart=/home/phil/.pyenv/versions/3.12.11/bin/python /home/phil/player/player.py
+Restart=always
+RestartSec=5
+Environment=PYENV_ROOT=/home/phil/.pyenv
+Environment=PATH=/home/phil/.pyenv/versions/3.13.0/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+[Install]
+WantedBy=multi-user.target
